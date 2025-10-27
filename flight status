@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Status Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1a73e8, #6c8ef5);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin: -30px auto 30px;
+            max-width: 800px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+        }
+
+        .search-btn {
+            background: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            align-self: flex-end;
+        }
+
+        .search-btn:hover {
+            background: #0d62d9;
+        }
+
+        .results-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .flight-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            padding: 25px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flight-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .flight-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+
+        .route {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .airport {
+            text-align: center;
+        }
+
+        .airport-code {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .airport-name {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .flight-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .duration {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .flight-status {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .status-ontime {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .status-delayed {
+            background: #fce8e6;
+            color: #c5221f;
+        }
+
+        .status-boarding {
+            background: #e8f0fe;
+            color: #1a73e8;
+        }
+
+        .status-departed {
+            background: #fef7e0;
+            color: #e37400;
+        }
+
+        .flight-details {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        .detail-value {
+            font-weight: 600;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .no-results h3 {
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .no-results p {
+            color: #777;
+        }
+
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .flight-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .route {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Flight Status Tracker</h1>
+            <p>Check real-time flight information and status updates</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="search-section">
+            <form class="search-form" id="flightSearchForm">
+                <div class="form-group">
+                    <label for="flightNumber">Flight Number</label>
+                    <input type="text" id="flightNumber" placeholder="e.g., AA123">
+                </div>
+                <div class="form-group">
+                    <label for="airline">Airline</label>
+                    <select id="airline">
+                        <option value="">Any Airline</option>
+                        <option value="AA">American Airlines</option>
+                        <option value="DL">Delta Air Lines</option>
+                        <option value="UA">United Airlines</option>
+                        <option value="WN">Southwest Airlines</option>
+                        <option value="LH">Lufthansa</option>
+                        <option value="BA">British Airways</option>
+                        <option value="AF">Air France</option>
+                        <option value="EK">Emirates</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date">Date</label>
+                    <input type="date" id="date">
+                </div>
+                <button type="submit" class="search-btn">Search Flights</button>
+            </form>
+        </section>
+
+        <section class="results-section" id="resultsSection">
+            <!-- Flight results will be displayed here -->
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Flight Status Tracker. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('flightSearchForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const flightNumber = document.getElementById('flightNumber').value;
+            const airline = document.getElementById('airline').value;
+            const date = document.getElementById('date').value;
+            
+            // In a real application, this would be an API call
+            // For demo purposes, we'll simulate search results
+            const results = searchFlights(flightNumber, airline, date);
+            displayResults(results);
+        });
+
+        function searchFlights(flightNumber, airline, date) {
+            // Mock data for demonstration
+            const mockFlights = [
+                {
+                    id: 1,
+                    flightNumber: 'AA2456',
+                    airline: 'American Airlines',
+                    departure: {
+                        airport: 'JFK',
+                        city: 'New York',
+                        time: '08:45 AM',
+                        terminal: '4',
+                        gate: 'B12'
+                    },
+                    arrival: {
+                        airport: 'LAX',
+                        city: 'Los Angeles',
+                        time: '12:15 PM',
+                        terminal: '5',
+                        gate: '42'
+                    },
+                    duration: '5h 30m',
+                    status: 'ontime',
+                    statusText: 'On Time'
+                },
+                {
+                    id: 2,
+                    flightNumber: 'DL1178',
+                    airline: 'Delta Air Lines',
+                    departure: {
+                        airport: 'ATL',
+                        city: 'Atlanta',
+                        time: '10:20 AM',
+                        terminal: 'S',
+                        gate: 'C18'
+                    },
+                    arrival: {
+                        airport: 'ORD',
+                        city: 'Chicago',
+                        time: '11:45 AM',
+                        terminal: '2',
+                        gate: 'H7'
+                    },
+                    duration: '2h 25m',
+                    status: 'delayed',
+                    statusText: 'Delayed by 45min'
+                },
+                {
+                    id: 3,
+                    flightNumber: 'UA891',
+                    airline: 'United Airlines',
+                    departure: {
+                        airport: 'SFO',
+                        city: 'San Francisco',
+                        time: '02:30 PM',
+                        terminal: '3',
+                        gate: 'F24'
+                    },
+                    arrival: {
+                        airport: 'MIA',
+                        city: 'Miami',
+                        time: '09:55 PM',
+                        terminal: 'D',
+                        gate: 'D12'
+                    },
+                    duration: '5h 25m',
+                    status: 'boarding',
+                    statusText: 'Boarding'
+                }
+            ];
+
+            // Filter based on search criteria
+            let filteredFlights = mockFlights;
+            
+            if (flightNumber) {
+                filteredFlights = filteredFlights.filter(flight => 
+                    flight.flightNumber.toLowerCase().includes(flightNumber.toLowerCase())
+                );
+            }
+            
+            if (airline) {
+                filteredFlights = filteredFlights.filter(flight => 
+                    flight.flightNumber.startsWith(airline)
+                );
+            }
+            
+            return filteredFlights;
+        }
+
+        function displayResults(flights) {
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.style.display = 'block';
+            
+            if (flights.length === 0) {
+                resultsSection.innerHTML = `
+                    <div class="no-results">
+                        <h3>No flights found</h3>
+                        <p>Please try different search criteria</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let resultsHTML = '';
+            
+            flights.forEach(flight => {
+                const statusClass = `status-${flight.status}`;
+                
+                resultsHTML += `
+                    <div class="flight-card">
+                        <div class="flight-info">
+                            <div class="flight-number">${flight.flightNumber}</div>
+                            <div class="route">
+                                <div class="airport">
+                                    <div class="airport-code">${flight.departure.airport}</div>
+                                    <div class="airport-name">${flight.departure.city}</div>
+                                </div>
+                                <div class="flight-path">
+                                    <div class="duration">${flight.duration}</div>
+                                    <div>→</div>
+                                </div>
+                                <div class="airport">
+                                    <div class="airport-code">${flight.arrival.airport}</div>
+                                    <div class="airport-name">${flight.arrival.city}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flight-status ${statusClass}">${flight.statusText}</div>
+                        
+                        <div class="flight-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Departure</span>
+                                <span class="detail-value">${flight.departure.time}</span>
+                                <span class="detail-label">Terminal ${flight.departure.terminal} Gate ${flight.departure.gate}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Arrival</span>
+                                <span class="detail-value">${flight.arrival.time}</span>
+                                <span class="detail-label">Terminal ${flight.arrival.terminal} Gate ${flight.arrival.gate}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Airline</span>
+                                <span class="detail-value">${flight.airline}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            resultsSection.innerHTML = resultsHTML;
+        }
+
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').value = today;
+    </script>
+</body>
+</html>
